@@ -2,6 +2,7 @@ import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import Home from './pages/Home';
 import Membership from './pages/Membership';
 import Events from './pages/Events';
+import ClubEvents from './pages/ClubEvents';
 import Blog from './pages/Blog';
 import Admin from './pages/Admin';
 import Layout from './components/Layout';
@@ -16,6 +17,7 @@ export default function App() {
             <Route path="/" element={<Home />} />
             <Route path="/membership" element={<Membership />} />
             <Route path="/events" element={<Events />} />
+            <Route path="/club-events" element={<ClubEvents />} />
             <Route path="/blog" element={<Blog />} />
             <Route path="/admin" element={<Admin />} />
           </Routes>

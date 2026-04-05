@@ -1,21 +1,43 @@
 import React, { useEffect, useState } from 'react';
-import { motion } from 'motion/react';
-import { ArrowRight } from 'lucide-react';
+import { motion, AnimatePresence } from 'motion/react';
+import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import LogoLoop from '../components/LogoLoop';
 
 interface HomeContent {
   heroTitle: string;
   heroSubtitle: string;
+  heroImage: string;
   aboutText: string;
+  features: Array<{
+    title: string;
+    subtitle: string;
+    image: string;
+    link: string;
+  }>;
+}
+
+interface Space {
+  _id: string;
+  title: string;
+  category: string;
+  description: string;
+  images: string[];
+  detailsLink: string;
 }
 
 const Home: React.FC = () => {
   const [content, setContent] = useState<HomeContent | null>(null);
+  const [spaces, setSpaces] = useState<Space[]>([]);
 
   useEffect(() => {
     fetch('/api/content/home')
       .then(res => res.json())
       .then(data => setContent(data));
+    
+    fetch('/api/spaces')
+      .then(res => res.json())
+      .then(data => setSpaces(data));
   }, []);
 
   if (!content) return <div className="h-screen flex items-center justify-center">Loading...</div>;
@@ -31,7 +53,7 @@ const Home: React.FC = () => {
           className="absolute inset-0 z-0"
         >
           <img
-            src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&q=80&w=2070"
+            src={content.heroImage}
             alt="Manila House Interior"
             className="w-full h-full object-cover"
             referrerPolicy="no-referrer"
@@ -43,7 +65,7 @@ const Home: React.FC = () => {
             initial={{ y: 40, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             transition={{ duration: 1, delay: 0.5 }}
-            className="text-5xl md:text-7xl font-serif tracking-[0.15em] mb-8 leading-tight"
+            className="text-5xl md:text-8xl font-serif tracking-[0.15em] text-white mb-8 leading-tight"
           >
             {content.heroTitle}
           </motion.h1>
@@ -51,7 +73,7 @@ const Home: React.FC = () => {
             initial={{ y: 20, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             transition={{ duration: 1, delay: 0.8 }}
-            className="text-lg md:text-xl tracking-[0.2em] font-light text-white/80 max-w-2xl mx-auto"
+            className="text-lg md:text-2xl tracking-[0.2em] font-light text-white/80 max-w-2xl mx-auto"
           >
             {content.heroSubtitle}
           </motion.p>
@@ -72,45 +94,138 @@ const Home: React.FC = () => {
         </div>
       </section>
 
-      {/* About Section */}
-      <section className="py-32 px-6 bg-white">
-        <div className="max-w-4xl mx-auto text-center">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.8 }}
-          >
-            <h2 className="text-sm tracking-[0.4em] text-mh-green font-bold mb-12 uppercase">ABOUT THE CLUB</h2>
-            <p className="text-3xl md:text-4xl font-serif leading-relaxed text-mh-brown mb-12">
-              {content.aboutText}
-            </p>
-            <div className="w-24 h-[1px] bg-mh-green mx-auto"></div>
-          </motion.div>
+      {/* Wireframe About Section */}
+      <section className="relative py-32 px-6 overflow-hidden bg-mh-cream">
+        {/* Background Solihiya Pattern Strip */}
+        <div className="absolute top-0 left-0 w-full h-24 solihiya-pattern opacity-5"></div>
+        <div className="absolute bottom-0 left-0 w-full h-24 solihiya-pattern opacity-5"></div>
+
+        {/* Background Tropical Leaves */}
+        <div className="absolute inset-0 z-0">
+          <img
+            src="/Brown Solihiya@6000x.png"
+            alt="Tropical Leaves"
+            className="w-full h-full object-cover opacity-20"
+            referrerPolicy="no-referrer"
+          />
+        </div>
+
+        <div className="max-w-7xl mx-auto relative z-10 space-y-24">
+          {/* Row 1: Welcome & Spaces Slider */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-stretch">
+            {/* Left Side: Poetic Text */}
+            <motion.div
+              initial={{ opacity: 0, x: -50 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 1 }}
+              className="bg-[#362D2D]/95 p-12 md:p-16 text-white backdrop-blur-sm shadow-2xl flex flex-col justify-center relative overflow-hidden"
+            >
+              {/* Decorative Solihiya Accent */}
+              <div className="absolute top-0 right-0 w-32 h-32 solihiya-pattern opacity-10 -mr-16 -mt-16 rotate-45"></div>
+              
+              <h2 className="text-4xl md:text-5xl font-serif mb-12 tracking-wider relative z-10">Welcome to Manila House.</h2>
+              
+              <div className="space-y-8 relative z-10">
+                <p className="text-3xl md:text-4xl font-script text-[#E5D5C5]">A culturally shaped space</p>
+
+                <div className="space-y-4 text-lg md:text-xl tracking-widest font-light text-white/90 italic">
+                  <p>Of ideas and passions expressed,</p>
+                  <p>And inspired conversations articulated,</p>
+                  <p>Of refuge and respite savored in privacy,</p>
+                  <p>Of camaraderie and conviviality,</p>
+                  <p>Of parallel rhythms and shared world views,</p>
+                  <p>Of affinities discovered and enjoyed,</p>
+                </div>
+
+                <p className="text-3xl md:text-4xl font-script text-[#E5D5C5] mt-12">of kinship and belonging.</p>
+              </div>
+            </motion.div>
+
+            {/* Right Side: Spaces Slider */}
+            <motion.div
+              initial={{ opacity: 0, x: 50 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 1 }}
+              className="relative h-full min-h-[500px] shadow-2xl group"
+            >
+              <div className="absolute inset-0 z-0">
+                <SimpleSlider images={spaces.flatMap(s => s.images).slice(0, 5)} />
+              </div>
+              <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none"></div>
+              <div className="absolute bottom-12 left-12 right-12 text-white z-10">
+                <h3 className="text-sm tracking-[0.4em] font-bold mb-2 uppercase text-mh-light-green">OUR SPACES</h3>
+                <p className="text-2xl font-serif tracking-widest">Discover the unique environments of Manila House</p>
+                <Link to="/events" className="inline-flex items-center space-x-2 mt-6 text-xs tracking-[0.2em] font-bold hover:text-mh-light-green transition-colors">
+                  <span>EXPLORE ALL SPACES</span>
+                  <ArrowRight size={14} />
+                </Link>
+              </div>
+            </motion.div>
+          </div>
+
+          {/* Row 2: Reciprocals & Partners */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-16">
+            {/* Reciprocals */}
+            <motion.div
+              initial={{ opacity: 0, y: 50 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 1, delay: 0.2 }}
+              className="space-y-6"
+            >
+              <div className="relative py-4 px-8 text-center overflow-hidden border border-mh-brown/10 bg-white/30 backdrop-blur-sm">
+                <div className="absolute inset-0 solihiya-pattern opacity-5"></div>
+                <h3 className="relative z-10 text-2xl font-serif tracking-[0.2em] uppercase">Reciprocals</h3>
+              </div>
+              <div className="h-[350px] rounded-sm overflow-hidden shadow-xl border-4 border-white">
+                <SimpleSlider images={[
+                  "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&q=80&w=1000",
+                  "https://images.unsplash.com/photo-1550966842-2849a2202768?auto=format&fit=crop&q=80&w=1000",
+                  "https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&q=80&w=1000"
+                ]} />
+              </div>
+            </motion.div>
+
+            {/* Partners */}
+            <motion.div
+              initial={{ opacity: 0, y: 50 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 1, delay: 0.4 }}
+              className="space-y-6"
+            >
+              <div className="relative py-4 px-8 text-center overflow-hidden border border-mh-brown/10 bg-white/30 backdrop-blur-sm">
+                <div className="absolute inset-0 solihiya-pattern opacity-5"></div>
+                <h3 className="relative z-10 text-2xl font-serif tracking-[0.2em] uppercase">Partners</h3>
+              </div>
+              <div className="bg-white/80 backdrop-blur-md p-10 rounded-sm shadow-xl border-4 border-white h-[350px] flex items-center">
+                <LogoLoop logos={[
+                  "https://upload.wikimedia.org/wikipedia/commons/thumb/c/ce/Coca-Cola_logo.svg/2560px-Coca-Cola_logo.svg.png",
+                  "https://upload.wikimedia.org/wikipedia/commons/thumb/0/05/Pepsi_logo_2023.svg/2560px-Pepsi_logo_2023.svg.png",
+                  "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a6/Logo_NIKE.svg/1200px-Logo_NIKE.svg.png",
+                  "https://upload.wikimedia.org/wikipedia/commons/thumb/5/53/H%26M-Logo.svg/1200px-H%26M-Logo.svg.png",
+                  "https://upload.wikimedia.org/wikipedia/commons/thumb/2/20/Adidas_Logo.svg/1200px-Adidas_Logo.svg.png"
+                ]} />
+              </div>
+            </motion.div>
+          </div>
         </div>
       </section>
 
       {/* Bento Grid Features */}
       <section className="py-20 px-6 bg-[#FDFCFB]">
         <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-8">
-          <FeatureCard
-            title="DINING"
-            subtitle="Bonifacio Main Dining"
-            image="https://images.unsplash.com/photo-1550966842-2849a2202768?auto=format&fit=crop&q=80&w=1000"
-            link="/membership"
-          />
-          <FeatureCard
-            title="EVENTS"
-            subtitle="Meetings & Private Events"
-            image="https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&q=80&w=1000"
-            link="/events"
-          />
-          <FeatureCard
-            title="COMMUNITY"
-            subtitle="Club Events & Culture"
-            image="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&q=80&w=1000"
-            link="/blog"
-          />
+          {content.features?.map((feature, idx) => (
+            <FeatureCard
+              key={idx}
+              title={feature.title}
+              subtitle={feature.subtitle}
+              image={feature.image}
+              link={feature.link}
+            />
+          ))}
         </div>
       </section>
 
@@ -133,6 +248,65 @@ const Home: React.FC = () => {
           </form>
         </div>
       </section>
+    </div>
+  );
+};
+
+const SimpleSlider: React.FC<{ images: string[] }> = ({ images }) => {
+  const [index, setIndex] = useState(0);
+
+  useEffect(() => {
+    if (images.length === 0) return;
+    const timer = setInterval(() => {
+      setIndex((prev) => (prev + 1) % images.length);
+    }, 5000);
+    return () => clearInterval(timer);
+  }, [images.length]);
+
+  if (images.length === 0) {
+    return (
+      <div className="w-full h-full bg-mh-brown/10 flex items-center justify-center">
+        <p className="text-mh-brown/40 font-serif italic">No images available</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="relative w-full h-full group">
+      <AnimatePresence mode="wait">
+        <motion.img
+          key={index}
+          src={images[index]}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 1 }}
+          className="w-full h-full object-cover"
+          referrerPolicy="no-referrer"
+        />
+      </AnimatePresence>
+      <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex space-x-2">
+        {images.map((_, i) => (
+          <div
+            key={i}
+            className={`w-2 h-2 rounded-full transition-all ${
+              i === index ? 'bg-white w-4' : 'bg-white/50'
+            }`}
+          />
+        ))}
+      </div>
+      <button
+        onClick={() => setIndex((prev) => (prev - 1 + images.length) % images.length)}
+        className="absolute left-4 top-1/2 -translate-y-1/2 p-2 bg-black/20 hover:bg-black/40 text-white rounded-full opacity-0 group-hover:opacity-100 transition-opacity"
+      >
+        <ChevronLeft size={20} />
+      </button>
+      <button
+        onClick={() => setIndex((prev) => (prev + 1) % images.length)}
+        className="absolute right-4 top-1/2 -translate-y-1/2 p-2 bg-black/20 hover:bg-black/40 text-white rounded-full opacity-0 group-hover:opacity-100 transition-opacity"
+      >
+        <ChevronRight size={20} />
+      </button>
     </div>
   );
 };

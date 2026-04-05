@@ -5,7 +5,7 @@ import { Check, ArrowRight } from 'lucide-react';
 const Membership: React.FC = () => {
   const tiers = [
     {
-      name: 'INDIVIDUAL',
+      name: 'Regular Membership',
       description: 'FOR THE MODERN VISIONARY',
       features: [
         'FULL ACCESS TO ALL CLUB FACILITIES',
@@ -16,7 +16,7 @@ const Membership: React.FC = () => {
       ]
     },
     {
-      name: 'CORPORATE',
+      name: 'Associate Membership',
       description: 'FOR THE BUSINESS LEADERS',
       features: [
         'UP TO 3 NOMINATED MEMBERS',
