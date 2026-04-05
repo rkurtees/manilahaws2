@@ -1,0 +1,30 @@
+@import url('https://fonts.googleapis.com/css2?family=Philosopher:ital,wght@0,400;0,700;1,400;1,700&family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Poppins", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Philosopher", ui-serif, Georgia, serif;
+  
+  --color-mh-brown: #614738;
+  --color-mh-green: #507942;
+  --color-mh-olive: #718237;
+  --color-mh-light-green: #90B83E;
+  --color-mh-maroon: #7E1518;
+  --color-mh-cream: #FDFCFB;
+}
+
+@layer base {
+  body {
+    @apply font-sans text-[#1A1A1A] bg-mh-cream antialiased;
+  }
+  
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-serif text-mh-brown;
+  }
+}
+
+.solihiya-pattern {
+  background-color: #614738;
+  background-image: radial-gradient(#8B6B5D 1px, transparent 1px);
+  background-size: 20px 20px;
+}
