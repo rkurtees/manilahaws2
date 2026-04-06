@@ -5,6 +5,7 @@ import Events from './pages/Events';
 import ClubEvents from './pages/ClubEvents';
 import Blog from './pages/Blog';
 import Admin from './pages/Admin';
+import MembersCorner from './pages/MembersCorner';
 import Layout from './components/Layout';
 import { AuthProvider } from './context/AuthContext';
 
@@ -20,6 +21,7 @@ export default function App() {
             <Route path="/club-events" element={<ClubEvents />} />
             <Route path="/blog" element={<Blog />} />
             <Route path="/admin" element={<Admin />} />
+            <Route path="/members-corner" element={<MembersCorner />} />
           </Routes>
         </Layout>
       </Router>

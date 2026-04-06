@@ -15,6 +15,7 @@ const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
     { name: 'SPACES', path: '/events' },
     { name: 'CLUB EVENTS', path: '/club-events' },
     { name: 'BLOG', path: '/blog' },
+    { name: "MEMBER'S CORNER", path: '/members-corner' },
   ];
 
   return (
@@ -23,7 +24,7 @@ const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
       <nav className="fixed top-0 left-0 right-0 z-50 bg-white/80 backdrop-blur-md border-b border-[#E5D5C5]/30">
         <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
           <Link to="/" className="text-2xl font-serif tracking-widest font-bold text-[#1A1A1A]">
-            <img src="/logo.png" alt="Manila House" className="h-20 w-auto" />
+            <img src="/logo.png" alt="Logo" className="h-15" />
           </Link>
 
           {/* Desktop Nav */}

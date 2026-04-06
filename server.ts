@@ -42,9 +42,59 @@ const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'admin123';
 const UserSchema = new mongoose.Schema({
   email: { type: String, required: true, unique: true },
   password: { type: String, required: true },
-  role: { type: String, default: 'admin' }
+  role: { type: String, enum: ['admin', 'member'], default: 'member' },
+  name: { type: String },
+  memberId: { type: String, unique: true, sparse: true }
 });
 const User = mongoose.model('User', UserSchema);
+
+const MemberProfileSchema = new mongoose.Schema({
+  userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+  benefits: { type: String, default: 'Standard Membership Benefits' },
+  voucherBalance: { type: Number, default: 0 },
+  qrCodeData: { type: String } // e.g., memberId
+});
+const MemberProfile = mongoose.model('MemberProfile', MemberProfileSchema);
+
+const BillingSchema = new mongoose.Schema({
+  userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+  title: { type: String, required: true },
+  amount: { type: Number, required: true },
+  dueDate: { type: Date, required: true },
+  status: { type: String, enum: ['Paid', 'Unpaid'], default: 'Unpaid' },
+  date: { type: Date, default: Date.now }
+});
+const Billing = mongoose.model('Billing', BillingSchema);
+
+const MemberFileSchema = new mongoose.Schema({
+  userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User' }, // Optional: null for global files
+  title: { type: String, required: true },
+  category: { type: String, enum: ['SOA', 'Memos', 'Government'], required: true },
+  url: { type: String, required: true },
+  date: { type: Date, default: Date.now }
+});
+const MemberFile = mongoose.model('MemberFile', MemberFileSchema);
+
+const NotificationSchema = new mongoose.Schema({
+  userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+  title: { type: String, required: true },
+  message: { type: String, required: true },
+  read: { type: Boolean, default: false },
+  date: { type: Date, default: Date.now }
+});
+const Notification = mongoose.model('Notification', NotificationSchema);
+
+const ReservationSchema = new mongoose.Schema({
+  userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+  spaceId: { type: mongoose.Schema.Types.ObjectId, ref: 'Space', required: true },
+  date: { type: Date, required: true },
+  time: { type: String, required: true },
+  guests: { type: Number, required: true },
+  status: { type: String, enum: ['Pending', 'Confirmed', 'Cancelled'], default: 'Pending' },
+  notes: { type: String },
+  createdAt: { type: Date, default: Date.now }
+});
+const Reservation = mongoose.model('Reservation', ReservationSchema);
 
 const BlogSchema = new mongoose.Schema({
   title: { type: String, required: true },
@@ -106,7 +156,40 @@ async function startServer() {
 
   // Seed Admin User
   const hashedAdminPassword = await bcrypt.hash(ADMIN_PASSWORD, 10);
-  await User.create({ email: 'admin@manilahouse.com', password: hashedAdminPassword });
+  await User.create({ 
+    email: 'admin@manilahouse.com', 
+    password: hashedAdminPassword, 
+    role: 'admin',
+    name: 'Manila House Admin'
+  });
+
+  // Seed a test member
+  const hashedMemberPassword = await bcrypt.hash('member123', 10);
+  const testMember = await User.create({
+    email: 'member@example.com',
+    password: hashedMemberPassword,
+    role: 'member',
+    name: 'John Doe',
+    memberId: 'MH-2026-001'
+  });
+  await MemberProfile.create({
+    userId: testMember._id,
+    benefits: 'Exclusive access to the Private Rooms, 10% off on Al Fresco dining, and priority booking for Club Events.',
+    voucherBalance: 5000,
+    qrCodeData: 'MH-2026-001'
+  });
+  await Billing.create({
+    userId: testMember._id,
+    title: 'Monthly Membership Fee - April 2026',
+    amount: 2500,
+    dueDate: new Date('2026-04-30'),
+    status: 'Unpaid'
+  });
+  await Notification.create({
+    userId: testMember._id,
+    title: 'Welcome to Member\'s Corner',
+    message: 'We are excited to have you here! Explore your exclusive benefits and manage your account with ease.'
+  });
 
   // Seed initial content
   await Content.create({
@@ -173,13 +256,105 @@ async function startServer() {
 
   // Auth
   app.post('/api/auth/login', async (req, res) => {
-    const { email, password } = req.body;
-    const user = await User.findOne({ email });
-    if (!user || !(await bcrypt.compare(password, user.password))) {
-      return res.status(401).json({ message: 'Invalid credentials' });
+    try {
+      const { email, password } = req.body;
+      const user = await User.findOne({ email });
+      if (!user || !(await bcrypt.compare(password, user.password))) {
+        return res.status(401).json({ message: 'Invalid credentials' });
+      }
+      const token = jwt.sign({ id: user._id, email: user.email, role: user.role }, JWT_SECRET, { expiresIn: '24h' });
+      res.json({ token, user: { email: user.email, role: user.role, name: user.name, id: user._id } });
+    } catch (err: any) {
+      res.status(500).json({ message: err.message });
     }
-    const token = jwt.sign({ id: user._id, email: user.email }, JWT_SECRET, { expiresIn: '24h' });
-    res.json({ token, user: { email: user.email, role: user.role } });
+  });
+
+  // Member Routes
+  app.get('/api/member/profile', authenticate, async (req: any, res) => {
+    const profile = await MemberProfile.findOne({ userId: req.user.id });
+    res.json(profile || {});
+  });
+
+  app.get('/api/member/billings', authenticate, async (req: any, res) => {
+    const billings = await Billing.find({ userId: req.user.id }).sort({ date: -1 });
+    res.json(billings);
+  });
+
+  app.get('/api/member/files', authenticate, async (req: any, res) => {
+    const files = await MemberFile.find({ 
+      $or: [{ userId: req.user.id }, { userId: null }] 
+    }).sort({ date: -1 });
+    res.json(files);
+  });
+
+  app.get('/api/member/notifications', authenticate, async (req: any, res) => {
+    const notifications = await Notification.find({ userId: req.user.id }).sort({ date: -1 });
+    res.json(notifications);
+  });
+
+  app.get('/api/member/reservations', authenticate, async (req: any, res) => {
+    const reservations = await Reservation.find({ userId: req.user.id }).populate('spaceId').sort({ date: 1 });
+    res.json(reservations);
+  });
+
+  app.post('/api/member/reservations', authenticate, async (req: any, res) => {
+    const reservation = await Reservation.create({ ...req.body, userId: req.user.id });
+    res.status(201).json(reservation);
+  });
+
+  // Admin Member Management
+  app.get('/api/admin/members', authenticate, async (req: any, res) => {
+    if (req.user.role !== 'admin') return res.status(403).json({ message: 'Forbidden' });
+    const members = await User.find({ role: 'member' }).select('-password');
+    res.json(members);
+  });
+
+  app.post('/api/admin/members', authenticate, async (req: any, res) => {
+    try {
+      if (req.user.role !== 'admin') return res.status(403).json({ message: 'Forbidden' });
+      const { email, password, name, memberId } = req.body;
+      
+      // Check if user already exists
+      const existingUser = await User.findOne({ $or: [{ email }, { memberId }] });
+      if (existingUser) {
+        return res.status(400).json({ message: 'User with this email or Member ID already exists' });
+      }
+
+      const hashedPassword = await bcrypt.hash(password, 10);
+      const user = await User.create({ email, password: hashedPassword, name, memberId, role: 'member' });
+      await MemberProfile.create({ userId: user._id, qrCodeData: memberId });
+      res.status(201).json(user);
+    } catch (err: any) {
+      res.status(500).json({ message: err.message });
+    }
+  });
+
+  app.post('/api/admin/members/:id/billing', authenticate, async (req: any, res) => {
+    if (req.user.role !== 'admin') return res.status(403).json({ message: 'Forbidden' });
+    const billing = await Billing.create({ ...req.body, userId: req.params.id });
+    res.status(201).json(billing);
+  });
+
+  app.post('/api/admin/members/:id/notification', authenticate, async (req: any, res) => {
+    if (req.user.role !== 'admin') return res.status(403).json({ message: 'Forbidden' });
+    const notification = await Notification.create({ ...req.body, userId: req.params.id });
+    res.status(201).json(notification);
+  });
+
+  app.post('/api/admin/files', authenticate, async (req: any, res) => {
+    if (req.user.role !== 'admin') return res.status(403).json({ message: 'Forbidden' });
+    const file = await MemberFile.create(req.body);
+    res.status(201).json(file);
+  });
+
+  app.put('/api/admin/members/:id/voucher', authenticate, async (req: any, res) => {
+    if (req.user.role !== 'admin') return res.status(403).json({ message: 'Forbidden' });
+    const profile = await MemberProfile.findOneAndUpdate(
+      { userId: req.params.id },
+      { voucherBalance: req.body.balance },
+      { new: true, upsert: true }
+    );
+    res.json(profile);
   });
 
   // Blog
@@ -244,6 +419,11 @@ async function startServer() {
   app.put('/api/content/:key', authenticate, async (req, res) => {
     await Content.findOneAndUpdate({ key: req.params.key }, { value: req.body }, { upsert: true });
     res.json({ message: 'Content updated' });
+  });
+
+  // 404 handler for API routes
+  app.all('/api/*', (req, res) => {
+    res.status(404).json({ message: `API route ${req.method} ${req.url} not found` });
   });
 
   // Vite middleware

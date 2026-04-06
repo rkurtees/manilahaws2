@@ -53,7 +53,7 @@ const Home: React.FC = () => {
           className="absolute inset-0 z-0"
         >
           <img
-            src={content.heroImage}
+            src="Luna Lounge.jpg"
             alt="Manila House Interior"
             className="w-full h-full object-cover"
             referrerPolicy="no-referrer"
@@ -65,7 +65,7 @@ const Home: React.FC = () => {
             initial={{ y: 40, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             transition={{ duration: 1, delay: 0.5 }}
-            className="text-5xl md:text-8xl font-serif tracking-[0.15em] text-white mb-8 leading-tight"
+            className="text-5xl md:text-8xl font-serif tracking-[0.15em] mb-8 text-white leading-tight"
           >
             {content.heroTitle}
           </motion.h1>
@@ -73,7 +73,7 @@ const Home: React.FC = () => {
             initial={{ y: 20, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             transition={{ duration: 1, delay: 0.8 }}
-            className="text-lg md:text-2xl tracking-[0.2em] font-light text-white/80 max-w-2xl mx-auto"
+            className="text-lg md:text-xl tracking-[0.2em] font-light text-white/80 max-w-2xl mx-auto"
           >
             {content.heroSubtitle}
           </motion.p>
@@ -103,9 +103,9 @@ const Home: React.FC = () => {
         {/* Background Tropical Leaves */}
         <div className="absolute inset-0 z-0">
           <img
-            src="/Brown Solihiya@6000x.png"
+            src="https://images.unsplash.com/photo-1520412099521-638ff49659af?auto=format&fit=crop&q=80&w=2000"
             alt="Tropical Leaves"
-            className="w-full h-full object-cover opacity-20"
+            className="w-full h-full object-cover opacity-10"
             referrerPolicy="no-referrer"
           />
         </div>
@@ -128,7 +128,7 @@ const Home: React.FC = () => {
               
               <div className="space-y-8 relative z-10">
                 <p className="text-3xl md:text-4xl font-script text-[#E5D5C5]">A culturally shaped space</p>
-
+                
                 <div className="space-y-4 text-lg md:text-xl tracking-widest font-light text-white/90 italic">
                   <p>Of ideas and passions expressed,</p>
                   <p>And inspired conversations articulated,</p>
@@ -214,18 +214,127 @@ const Home: React.FC = () => {
         </div>
       </section>
 
-      {/* Bento Grid Features */}
-      <section className="py-20 px-6 bg-[#FDFCFB]">
-        <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-8">
-          {content.features?.map((feature, idx) => (
-            <FeatureCard
-              key={idx}
-              title={feature.title}
-              subtitle={feature.subtitle}
-              image={feature.image}
-              link={feature.link}
-            />
-          ))}
+      {/* The Club at a Glance Section */}
+      <section className="py-24 px-6 bg-[#FDFCFB] relative overflow-hidden">
+        {/* Background Tropical Leaves */}
+        <div className="absolute inset-0 z-0">
+          <img
+            src="Green Solihiya@6000x.png"
+            alt="Tropical Leaves"
+            className="w-full h-full object-cover opacity-15"
+            referrerPolicy="no-referrer"
+          />
+        </div>
+
+        <div className="max-w-7xl mx-auto relative z-10">
+          {/* Header */}
+          <div className="flex justify-center mb-20">
+            <motion.div
+              initial={{ y: 30, opacity: 0 }}
+              whileInView={{ y: 0, opacity: 1 }}
+              viewport={{ once: true }}
+              className="bg-mh-green px-12 py-6 shadow-2xl relative"
+            >
+              <h2 className="text-white text-4xl md:text-5xl font-serif tracking-widest flex items-center gap-6">
+                The Club <span className="font-script text-white/90 lowercase text-6xl md:text-7xl -mt-2">at a glance</span>
+              </h2>
+            </motion.div>
+          </div>
+
+          {/* Upcoming Events */}
+          <div className="mb-24">
+            <div className="flex items-center gap-6 mb-12">
+              <h3 className="text-3xl font-serif text-mh-brown whitespace-nowrap tracking-wider">Upcoming Events</h3>
+              <div className="h-px bg-mh-brown/20 w-full"></div>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-12">
+              {[
+                { title: 'Poetry Night', image: 'https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&q=80&w=1000' },
+                { title: 'Join the House', image: 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&q=80&w=1000' },
+                { title: 'Turn it Up', image: 'https://images.unsplash.com/photo-1505373877841-8d25f7d46678?auto=format&fit=crop&q=80&w=1000' }
+              ].map((event, i) => (
+                <motion.div
+                  key={i}
+                  initial={{ opacity: 0, y: 30 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: i * 0.1 }}
+                  className="space-y-6 group"
+                >
+                  <div className="aspect-[4/5] bg-white shadow-xl overflow-hidden border-[12px] border-white transition-transform duration-500 group-hover:-translate-y-2">
+                    <img src={event.image} className="w-full h-full object-cover" alt={event.title} referrerPolicy="no-referrer" />
+                  </div>
+                  <button className="w-full py-4 bg-[#F3F1ED] text-mh-brown font-bold tracking-[0.3em] text-xs hover:bg-mh-brown hover:text-white transition-all uppercase shadow-md">
+                    Register
+                  </button>
+                </motion.div>
+              ))}
+            </div>
+          </div>
+
+          {/* What's New & Retail */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-20">
+            {/* What's New */}
+            <motion.div
+              initial={{ opacity: 0, x: -30 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true }}
+            >
+              <div className="flex items-center gap-6 mb-12">
+                <h3 className="text-3xl font-serif text-mh-brown whitespace-nowrap tracking-wider">What's New</h3>
+                <div className="h-px bg-mh-brown/20 w-full"></div>
+              </div>
+              <div className="space-y-6 group">
+                <div className="aspect-[3/4] bg-white shadow-xl overflow-hidden border-[12px] border-white relative transition-transform duration-500 group-hover:-translate-y-2">
+                  <img src="https://images.unsplash.com/photo-1544928147-79a2dbc1f389?auto=format&fit=crop&q=80&w=1000" className="w-full h-full object-cover" alt="Newsletter" referrerPolicy="no-referrer" />
+                  <div className="absolute top-6 right-6 bg-mh-maroon text-white px-6 py-2 text-[10px] font-bold tracking-[0.2em] rotate-45 origin-bottom-right shadow-lg">TIMELESS STYLE</div>
+                </div>
+                <button className="w-full py-4 bg-[#F3F1ED] text-mh-brown font-bold tracking-[0.3em] text-xs hover:bg-mh-brown hover:text-white transition-all uppercase shadow-md">
+                  Our Newsletter
+                </button>
+              </div>
+            </motion.div>
+
+            {/* Retail */}
+            <motion.div
+              initial={{ opacity: 0, x: 30 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true }}
+            >
+              <div className="flex items-center gap-6 mb-12">
+                <h3 className="text-3xl font-serif text-mh-brown whitespace-nowrap tracking-wider">Retail</h3>
+                <div className="h-px bg-mh-brown/20 w-full"></div>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-end">
+                {/* Menu */}
+                <div className="space-y-6 group">
+                  <div className="aspect-[3/4] bg-white shadow-xl overflow-hidden border-[12px] border-white transition-transform duration-500 group-hover:-translate-y-2">
+                    <img src="https://images.unsplash.com/photo-1550966842-2849a2202768?auto=format&fit=crop&q=80&w=1000" className="w-full h-full object-cover" alt="Menu" referrerPolicy="no-referrer" />
+                  </div>
+                  <button className="w-full py-4 bg-[#F3F1ED] text-mh-brown font-bold tracking-[0.3em] text-xs hover:bg-mh-brown hover:text-white transition-all uppercase shadow-md">
+                    Our Menu
+                  </button>
+                </div>
+                {/* Catalog */}
+                <div className="space-y-6 group">
+                  <div className="bg-[#E5D5C5] py-4 px-6 text-center shadow-lg">
+                    <p className="text-mh-brown font-serif text-base tracking-[0.2em] uppercase leading-tight">Live Music & Cocktails</p>
+                    <p className="text-mh-brown text-[10px] tracking-[0.3em] uppercase mt-1">at the avenue Bar</p>
+                  </div>
+                  <p className="text-center text-mh-brown font-serif text-xl italic tracking-widest">Clearance Sale</p>
+                  <div className="aspect-[3/4] bg-white shadow-xl overflow-hidden border-[12px] border-white p-6 flex flex-col gap-6 transition-transform duration-500 group-hover:-translate-y-2">
+                     <div className="grid grid-cols-2 gap-4 h-full">
+                        <img src="https://images.unsplash.com/photo-1544947950-fa07a98d237f?auto=format&fit=crop&q=80&w=500" className="w-full h-full object-cover shadow-sm" alt="Item 1" referrerPolicy="no-referrer" />
+                        <img src="https://images.unsplash.com/photo-1589829085413-56de8ae18c73?auto=format&fit=crop&q=80&w=500" className="w-full h-full object-cover shadow-sm" alt="Item 2" referrerPolicy="no-referrer" />
+                     </div>
+                  </div>
+                  <button className="w-full py-4 bg-[#F3F1ED] text-mh-brown font-bold tracking-[0.3em] text-xs hover:bg-mh-brown hover:text-white transition-all uppercase shadow-md">
+                    Our Catalog
+                  </button>
+                </div>
+              </div>
+            </motion.div>
+          </div>
         </div>
       </section>
 
@@ -310,23 +419,5 @@ const SimpleSlider: React.FC<{ images: string[] }> = ({ images }) => {
     </div>
   );
 };
-
-const FeatureCard: React.FC<{ title: string; subtitle: string; image: string; link: string }> = ({ title, subtitle, image, link }) => (
-  <Link to={link} className="group relative h-[500px] overflow-hidden block">
-    <div className="absolute inset-0 z-0">
-      <img
-        src={image}
-        alt={title}
-        className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-110"
-        referrerPolicy="no-referrer"
-      />
-      <div className="absolute inset-0 bg-black/40 group-hover:bg-black/20 transition-colors duration-500"></div>
-    </div>
-    <div className="absolute inset-0 z-10 p-12 flex flex-col justify-end text-white">
-      <h3 className="text-sm tracking-[0.4em] font-bold mb-2 uppercase text-mh-light-green">{title}</h3>
-      <p className="text-2xl font-serif tracking-widest">{subtitle}</p>
-    </div>
-  </Link>
-);
 
 export default Home;
